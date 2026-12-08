@@ -1,0 +1,112 @@
+{
+  "contract": {
+    "schema_version": "1.0",
+    "id": "synthetic-worked-case",
+    "version": "a",
+    "parties": [
+      "client",
+      "builder"
+    ],
+    "clauses": [
+      {
+        "id": "C1",
+        "text": "تحویل ظرف هفت روز از شروع قرارداد"
+      },
+      {
+        "id": "C2",
+        "text": "پذیرش ظرف سه روز پس از تحویل"
+      },
+      {
+        "id": "C3",
+        "text": "پرداخت ظرف پنج روز پس از پذیرش"
+      }
+    ],
+    "legal_sources": [],
+    "interpretation": {
+      "id": "literal",
+      "description": "یادداشت تألیفی برای آزمون؛ خوانش صریح مهلت‌ها",
+      "status": "assumed"
+    },
+    "events": [
+      {
+        "id": "deliver",
+        "clause": "C1",
+        "kind": "commercial",
+        "requires": []
+      },
+      {
+        "id": "accept",
+        "clause": "C2",
+        "kind": "acceptance",
+        "requires": [
+          "deliver"
+        ]
+      },
+      {
+        "id": "pay",
+        "clause": "C3",
+        "kind": "commercial",
+        "requires": [
+          "accept"
+        ]
+      }
+    ],
+    "norms": [
+      {
+        "id": "O-deliver",
+        "kind": "obligation",
+        "clause": "C1",
+        "actor": "builder",
+        "beneficiary": "client",
+        "trigger": "start",
+        "performance": "deliver",
+        "due_days": 7
+      },
+      {
+        "id": "O-accept",
+        "kind": "obligation",
+        "clause": "C2",
+        "actor": "client",
+        "beneficiary": "builder",
+        "trigger": "deliver",
+        "performance": "accept",
+        "due_days": 3
+      },
+      {
+        "id": "O-pay",
+        "kind": "obligation",
+        "clause": "C3",
+        "actor": "client",
+        "beneficiary": "builder",
+        "trigger": "accept",
+        "performance": "pay",
+        "due_days": 5
+      }
+    ],
+    "goal": [
+      "deliver",
+      "accept",
+      "pay"
+    ]
+  },
+  "scenario": {
+    "schema_version": "1.0",
+    "id": "day-check",
+    "horizon": 16,
+    "complete_through_horizon": true,
+    "events": [
+      {
+        "event": "deliver",
+        "day": 7
+      },
+      {
+        "event": "accept",
+        "day": 10
+      },
+      {
+        "event": "pay",
+        "day": 16
+      }
+    ]
+  }
+}

@@ -1,0 +1,400 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "contract",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+    },
+    "parties": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+      },
+      "uniqueItems": true,
+      "maxItems": 64,
+      "minItems": 2
+    },
+    "clauses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 64,
+      "minItems": 1
+    },
+    "legal_sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+          },
+          "citation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "review_status": {
+            "enum": [
+              "unreviewed",
+              "reviewed"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "citation",
+          "url",
+          "review_status"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 64,
+      "minItems": 0
+    },
+    "interpretation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000
+        },
+        "status": {
+          "enum": [
+            "assumed",
+            "human_reviewed"
+          ]
+        },
+        "changes": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target_type",
+              "target_id",
+              "fields",
+              "clause",
+              "rationale"
+            ],
+            "properties": {
+              "target_type": {
+                "enum": [
+                  "event",
+                  "norm"
+                ]
+              },
+              "target_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+              },
+              "clause": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+              },
+              "fields": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "requires",
+                    "legal_requires",
+                    "excludes",
+                    "windows",
+                    "trigger",
+                    "performance",
+                    "due_days",
+                    "condition",
+                    "early_action",
+                    "early_credit"
+                  ]
+                }
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16000
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "id",
+        "description",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+          },
+          "clause": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+          },
+          "kind": {
+            "enum": [
+              "commercial",
+              "dispatch",
+              "receipt",
+              "acknowledgement",
+              "acceptance",
+              "exercise",
+              "termination_effect"
+            ]
+          },
+          "requires": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+            },
+            "uniqueItems": true,
+            "maxItems": 64
+          },
+          "legal_requires": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+            },
+            "uniqueItems": true,
+            "maxItems": 64
+          },
+          "excludes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+            },
+            "uniqueItems": true,
+            "maxItems": 64
+          },
+          "windows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "anchor": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+                },
+                "min": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 365
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 365
+                }
+              },
+              "required": [
+                "anchor"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 8,
+            "minItems": 0
+          },
+          "early_action": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "anchor",
+              "permission",
+              "clause"
+            ],
+            "properties": {
+              "anchor": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+              },
+              "permission": {
+                "enum": [
+                  "permitted",
+                  "forbidden",
+                  "undetermined"
+                ]
+              },
+              "clause": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "clause",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 32,
+      "minItems": 1
+    },
+    "norms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+          },
+          "kind": {
+            "enum": [
+              "obligation",
+              "claim_right",
+              "power",
+              "liability",
+              "remedy",
+              "termination_effect"
+            ]
+          },
+          "clause": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+          },
+          "trigger": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+          },
+          "actor": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+          },
+          "beneficiary": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+          },
+          "performance": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+          },
+          "due_days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365
+          },
+          "requires_norm": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+          },
+          "legal_source": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+          },
+          "condition": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+          },
+          "early_credit": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode",
+              "clause"
+            ],
+            "properties": {
+              "mode": {
+                "enum": [
+                  "discharges_on_activation",
+                  "no_credit",
+                  "undetermined"
+                ]
+              },
+              "clause": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "clause",
+          "trigger",
+          "actor"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 64,
+      "minItems": 0
+    },
+    "goal": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+      },
+      "uniqueItems": true,
+      "maxItems": 64,
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "version",
+    "parties",
+    "clauses",
+    "legal_sources",
+    "interpretation",
+    "events",
+    "norms",
+    "goal"
+  ],
+  "additionalProperties": false
+}
